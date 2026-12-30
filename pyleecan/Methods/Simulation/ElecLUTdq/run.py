@@ -42,8 +42,6 @@ def run(self):
         Swire = machine.stator.winding.conductor.comp_surface_active()
         Npcp = machine.stator.winding.Npcp
         self.Irms_max = self.Jrms_max * Swire * Npcp
-    else:
-        self.Irms_max = output.simu.input.Irms_max
 
     if self.LUT_enforced is not None:
         # Take enforced LUT
