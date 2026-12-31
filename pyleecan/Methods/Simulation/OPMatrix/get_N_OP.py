@@ -1,8 +1,9 @@
-from ....Methods.Simulation.OPMatrix import OPMatrixException
+from . import OPMatrixException
+from ._validation import _check_columns
 
 
 def get_N_OP(self):
-    """return the number of Operating point in the matrix
+    """Return the row count from speed or a stored dq component.
 
     Parameters
     ----------
@@ -15,13 +16,14 @@ def get_N_OP(self):
         Number of operating point in the OP_matrix
     """
 
-    if self.N0 is not None:
-        return len(self.N0)
-    elif self.Id_ref is not None:
-        return len(self.Id_ref)
-    elif self.Ud_ref is not None:
-        return len(self.Ud_ref)
-    else:
-        raise OPMatrixException(
-            "Unable to get the size of the Operating Matrix (call set_OP_matrix first)"
-        )
+    _check_columns(self)
+    # Keep the established order and allow q-only tables as a fallback.
+    for column in (self.N0, self.Id_ref, self.Ud_ref, self.Iq_ref, self.Uq_ref):
+        if column is not None:
+            return len(column)
+    if self.has_slip() and self.If_ref is not None:
+        raise OPMatrixException("Cannot build an OPslip point from slip and If.")
+    raise OPMatrixException(
+        "Cannot determine the number of operating points. "
+        "Provide N0, Id, Iq, Ud or Uq."
+    )
