@@ -18430,7 +18430,7 @@
         "properties": [
             {
                 "as_dict": "",
-                "desc": "Operating point matrix object",
+                "desc": "Operating points, one per row. Assign an OPMatrix, its serialized dictionary, a path to a saved OPMatrix file, or None. Legacy lists of rows and 2D arrays use N0, Id, Iq, optionally followed by Tem and then Pem. For new data, use set_OP_array with explicit column names.",
                 "max": "",
                 "min": "",
                 "name": "OP_matrix",

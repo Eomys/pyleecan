@@ -352,7 +352,7 @@ class VarLoad(VarSimu):
     OP_matrix = property(
         fget=_get_OP_matrix,
         fset=_set_OP_matrix,
-        doc="""Operating point matrix object
+        doc="""Operating points, one per row. Assign an OPMatrix, its serialized dictionary, a path to a saved OPMatrix file, or None. Legacy lists of rows and 2D arrays use N0, Id, Iq, optionally followed by Tem and then Pem. For new data, use set_OP_array with explicit column names.
 
         :Type: OPMatrix
         """,
