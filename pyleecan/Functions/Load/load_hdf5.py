@@ -2,6 +2,8 @@ from h5py import File, Group
 from numpy import bool_, int32, int64, bytes_, ndarray
 from cloudpickle import loads
 
+from .._hdf5_op import OP_COLUMN_VERSION, read_op_column
+
 
 def load_hdf5(file_path):
     """
@@ -41,6 +43,9 @@ def construct_dict_from_group(group):
     dict_ : dict
         created dict containing the group data
     """
+    if OP_COLUMN_VERSION in group.attrs:
+        return read_op_column(group)
+
     dict_ = {}
 
     # List split to load
