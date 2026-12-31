@@ -8,7 +8,15 @@ class FormatError(Exception):
     pass
 
 
-def save(self, save_path="", is_folder=False, type_handle_old=2, type_compression=0):
+def save(
+    self,
+    save_path="",
+    is_folder=False,
+    type_handle_old=2,
+    type_compression=0,
+    *,
+    hdf5_op_format="legacy"
+):
     """Save the object to the save_path
 
     Parameters
@@ -23,6 +31,11 @@ def save(self, save_path="", is_folder=False, type_handle_old=2, type_compressio
         How to handle old file in folder mode (0:Nothing, 1:Delete, 2:Move to "Backup" folder)
     type_compression: int
         Available only for json, 0: no compression, 1: gzip
+    hdf5_op_format: str
+        For OPMatrix columns containing None in .h5 files, "legacy" keeps
+        older readers compatible. "compact" uses typed streams. "auto"
+        compares whole-file layouts for small inputs and otherwise selects
+        per column. Both options can require a newer reader.
     """
     # Save in the object.path if it exist and save_path is empty
     if save_path == "" and hasattr(self, "path") and getattr(self, "path") != None:
@@ -37,6 +50,8 @@ def save(self, save_path="", is_folder=False, type_handle_old=2, type_compressio
 
     # Avoid errors like "\t" in path
     save_path = save_path.replace("\\", "/")
+    if hdf5_op_format != "legacy" and (is_folder or not save_path.endswith(".h5")):
+        raise ValueError("hdf5_op_format only applies to .h5 files.")
     # Save in json
     if save_path.endswith(".json") or is_folder:
         save_json(
@@ -48,7 +63,7 @@ def save(self, save_path="", is_folder=False, type_handle_old=2, type_compressio
         )
     # Save in hdf5
     elif save_path.endswith(".h5"):
-        save_hdf5(self, save_path=save_path)
+        save_hdf5(self, save_path=save_path, hdf5_op_format=hdf5_op_format)
     # Save in pkl
     elif save_path.endswith(".pkl"):
         save_pkl(self, save_path=save_path)
